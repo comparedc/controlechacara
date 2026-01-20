@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Gastos da Chácara</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #2c7a7b;
+            --primary-dark: #235f5f;
+            --secondary: #e6fffa;
+            --accent: #38b2ac;
+            --light: #f8f9fa;
+            --dark: #2d3748;
+            --danger: #e53e3e;
+            --success: #38a169;
+            --warning: #dd6b20;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f0fdf4, #e6fffa);
+            color: var(--dark);
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 20px 0;
+            margin-bottom: 30px;
+            border-radius: 15px;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--primary);
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            background: var(--secondary);
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tab-btn {
+            padding: 10px 20px;
+            background: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: var(--dark);
+        }
+        
+        .tab-btn.active, .tab-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .expense-list {
+            margin-top: 20px;
+        }
+        
+        .expense-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .expense-info {
+            flex: 1;
+        }
+        
+        .expense-category {
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: 5px;
+        }
+        
+        .expense-description {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+        
+        .expense-amount {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--danger);
+        }
+        
+        .expense-actions {
+            display: flex;
+            gap: 10px;
+            margin-left: 15px;
+        }
+        
+        .action-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .total-section {
+            background: var(--secondary);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .total-amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+        
+        .report-section {
+            margin-top: 20px;
+        }
+        
+        .report-content {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        
+        .whatsapp-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            background: #25D366;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .whatsapp-btn:hover {
+            background: #128C7E;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #718096;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--dark);
+            font-weight: 600;
+            margin-top: 30px;
+            border-top: 2px solid var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .expense-item {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+            
+            .expense-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-fish"></i>
+                    <h1>Controle de Gastos da Chácara</h1>
+                </div>
+            </div>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="registro">Registro de Despesas</button>
+            <button class="tab-btn" data-tab="extrato">Extrato Mensal</button>
+            <button class="tab-btn" data-tab="geral">Extrato Geral</button>
+        </div>
+        
+        <!-- Registro de Despesas -->
+        <div id="registro" class="tab-content active">
+            <h2><i class="fas fa-plus-circle"></i> Registrar Nova Despesa</h2>
+            <form id="expenseForm">
+                <div class="form-group">
+                    <label for="category">Categoria</label>
+                    <select id="category" required>
+                        <option value="">Selecione uma categoria</option>
+                        <option value="energia">Energia</option>
+                        <option value="agua">Água</option>
+                        <option value="internet">Internet</option>
+                        <option value="racao-peixe">Ração de Peixe</option>
+                        <option value="funcionario">Funcionário</option>
+                        <option value="outros">Outros</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Descrição</label>
+                    <input type="text" id="description" placeholder="Descrição da despesa" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="amount">Valor (R$)</label>
+                    <input type="number" id="amount" step="0.01" min="0" placeholder="0.00" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="date">Data</label>
+                    <input type="date" id="date" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Adicionar Despesa</button>
+            </form>
+            
+            <div class="expense-list" id="expenseList">
+                <h3>Despesas Registradas</h3>
+                <div id="expensesContainer"></div>
+            </div>
+        </div>
+        
+        <!-- Extrato Mensal -->
+        <div id="extrato" class="tab-content">
+            <h2><i class="fas fa-calendar-alt"></i> Extrato Mensal</h2>
+            <div class="form-group">
+                <label for="monthSelect">Selecione o Mês</label>
+                <select id="monthSelect">
+                    <option value="">Todos os meses</option>
+                    <option value="01">Janeiro</option>
+                    <option value="02">Fevereiro</option>
+                    <option value="03">Março</option>
+                    <option value="04">Abril</option>
+                    <option value="05">Maio</option>
+                    <option value="06">Junho</option>
+                    <option value="07">Julho</option>
+                    <option value="08">Agosto</option>
+                    <option value="09">Setembro</option>
+                    <option value="10">Outubro</option>
+                    <option value="11">Novembro</option>
+                    <option value="12">Dezembro</option>
+                </select>
+            </div>
+            
+            <div class="expense-list" id="monthlyExpenses">
+                <div id="monthlyExpensesContainer"></div>
+            </div>
+            
+            <div class="total-section" id="monthlyTotal">
+                <h3>Total do Mês</h3>
+                <div class="total-amount" id="monthlyTotalAmount">R$ 0,00</div>
+            </div>
+            
+            <div class="report-section">
+                <button class="btn btn-success" id="generateMonthlyReport">Gerar Relatório</button>
+                <div class="report-content" id="monthlyReportContent"></div>
+                <button class="whatsapp-btn" id="sendMonthlyWhatsApp">
+                    <i class="fab fa-whatsapp"></i> Enviar por WhatsApp
+                </button>
+            </div>
+        </div>
+        
+        <!-- Extrato Geral -->
+        <div id="geral" class="tab-content">
+            <h2><i class="fas fa-chart-line"></i> Extrato Geral</h2>
+            
+            <div class="expense-list" id="generalExpenses">
+                <div id="generalExpensesContainer"></div>
+            </div>
+            
+            <div class="total-section" id="generalTotal">
+                <h3>Total Geral</h3>
+                <div class="total-amount" id="generalTotalAmount">R$ 0,00</div>
+            </div>
+            
+            <div class="report-section">
+                <button class="btn btn-success" id="generateGeneralReport">Gerar Relatório</button>
+                <div class="report-content" id="generalReportContent"></div>
+                <button class="whatsapp-btn" id="sendGeneralWhatsApp">
+                    <i class="fab fa-whatsapp"></i> Enviar por WhatsApp
+                </button>
+            </div>
+        </div>
+        
+        <footer>
+            DESENVOLVIDO POR COMPARE WEB
+        </footer>
+    </div>
+
+    <script>
+        // Initialize expenses array
+        let expenses = JSON.parse(localStorage.getItem('farmExpenses')) || [];
+        
+        // DOM Elements
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const expenseForm = document.getElementById('expenseForm');
+        const expensesContainer = document.getElementById('expensesContainer');
+        const monthlyExpensesContainer = document.getElementById('monthlyExpensesContainer');
+        const generalExpensesContainer = document.getElementById('generalExpensesContainer');
+        const monthSelect = document.getElementById('monthSelect');
+        const monthlyTotalAmount = document.getElementById('monthlyTotalAmount');
+        const generalTotalAmount = document.getElementById('generalTotalAmount');
+        const generateMonthlyReport = document.getElementById('generateMonthlyReport');
+        const monthlyReportContent = document.getElementById('monthlyReportContent');
+        const sendMonthlyWhatsApp = document.getElementById('sendMonthlyWhatsApp');
+        const generateGeneralReport = document.getElementById('generateGeneralReport');
+        const generalReportContent = document.getElementById('generalReportContent');
+        const sendGeneralWhatsApp = document.getElementById('sendGeneralWhatsApp');
+        
+        // Category names mapping
+        const categoryNames = {
+            'energia': 'Energia',
+            'agua': 'Água',
+            'internet': 'Internet',
+            'racao-peixe': 'Ração de Peixe',
+            'funcionario': 'Funcionário',
+            'outros': 'Outros'
+        };
+        
+        // Initialize the app
+        function init() {
+            renderExpenses();
+            renderMonthlyExpenses();
+            renderGeneralExpenses();
+            setupEventListeners();
+        }
+        
+        // Set up event listeners
+        function setupEventListeners() {
+            // Tab switching
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tabId = btn.getAttribute('data-tab');
+                    
+                    // Update active tab button
+                    tabBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    // Show active tab content
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+            
+            // Expense form submission
+            expenseForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                addExpense();
+            });
+            
+            // Month selection change
+            monthSelect.addEventListener('change', renderMonthlyExpenses);
+            
+            // Report generation
+            generateMonthlyReport.addEventListener('click', generateMonthlyReportText);
+            generateGeneralReport.addEventListener('click', generateGeneralReportText);
+            
+            // WhatsApp sharing
+            sendMonthlyWhatsApp.addEventListener('click', () => sendWhatsApp(monthlyReportContent.textContent));
+            sendGeneralWhatsApp.addEventListener('click', () => sendWhatsApp(generalReportContent.textContent));
+        }
+        
+        // Add new expense
+        function addExpense() {
+            const category = document.getElementById('category').value;
+            const description = document.getElementById('description').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+            const date = document.getElementById('date').value;
+            
+            if (!category || !description || !amount || !date) {
+                alert('Por favor, preencha todos os campos!');
+                return;
+            }
+            
+            const newExpense = {
+                id: Date.now(),
+                category,
+                description,
+                amount,
+                date
+            };
+            
+            expenses.push(newExpense);
+            saveExpenses();
+            renderExpenses();
+            renderMonthlyExpenses();
+            renderGeneralExpenses();
+            
+            // Reset form
+            expenseForm.reset();
+            document.getElementById('date').valueAsDate = new Date();
+        }
+        
+        // Delete expense
+        function deleteExpense(id) {
+            if (confirm('Tem certeza que deseja excluir esta despesa?')) {
+                expenses = expenses.filter(expense => expense.id !== id);
+                saveExpenses();
+                renderExpenses();
+                renderMonthlyExpenses();
+                renderGeneralExpenses();
+            }
+        }
+        
+        // Edit expense
+        function editExpense(id) {
+            const expense = expenses.find(exp => exp.id === id);
+            if (!expense) return;
+            
+            document.getElementById('category').value = expense.category;
+            document.getElementById('description').value = expense.description;
+            document.getElementById('amount').value = expense.amount;
+            document.getElementById('date').value = expense.date;
+            
+            deleteExpense(id);
+        }
+        
+        // Save expenses to localStorage
+        function saveExpenses() {
+            localStorage.setItem('farmExpenses', JSON.stringify(expenses));
+        }
+        
+        // Render all expenses in the registration tab
+        function renderExpenses() {
+            if (expenses.length === 0) {
+                expensesContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <p>Nenhuma despesa registrada ainda.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            expensesContainer.innerHTML = '';
+            expenses.slice().reverse().forEach(expense => {
+                const expenseElement = document.createElement('div');
+                expenseElement.className = 'expense-item';
+                expenseElement.innerHTML = `
+                    <div class="expense-info">
+                        <div class="expense-category">${categoryNames[expense.category]}</div>
+                        <div class="expense-description">${expense.description}</div>
+                        <small>${formatDate(expense.date)}</small>
+                    </div>
+                    <div class="expense-amount">R$ ${expense.amount.toFixed(2).replace('.', ',')}</div>
+                    <div class="expense-actions">
+                        <button class="action-btn btn-warning" onclick="editExpense(${expense.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="action-btn btn-danger" onclick="deleteExpense(${expense.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                expensesContainer.appendChild(expenseElement);
+            });
+        }
+        
+        // Render monthly expenses
+        function renderMonthlyExpenses() {
+            const selectedMonth = monthSelect.value;
+            let filteredExpenses = expenses;
+            
+            if (selectedMonth) {
+                filteredExpenses = expenses.filter(expense => {
+                    const expenseMonth = expense.date.split('-')[1];
+                    return expenseMonth === selectedMonth;
+                });
+            }
+            
+            if (filteredExpenses.length === 0) {
+                monthlyExpensesContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-times"></i>
+                        <p>Nenhuma despesa encontrada para este mês.</p>
+                    </div>
+                `;
+                monthlyTotalAmount.textContent = 'R$ 0,00';
+                return;
+            }
+            
+            monthlyExpensesContainer.innerHTML = '';
+            let total = 0;
+            
+            filteredExpenses.slice().reverse().forEach(expense => {
+                total += expense.amount;
+                const expenseElement = document.createElement('div');
+                expenseElement.className = 'expense-item';
+                expenseElement.innerHTML = `
+                    <div class="expense-info">
+                        <div class="expense-category">${categoryNames[expense.category]}</div>
+                        <div class="expense-description">${expense.description}</div>
+                        <small>${formatDate(expense.date)}</small>
+                    </div>
+                    <div class="expense-amount">R$ ${expense.amount.toFixed(2).replace('.', ',')}</div>
+                `;
+                monthlyExpensesContainer.appendChild(expenseElement);
+            });
+            
+            monthlyTotalAmount.textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+        }
+        
+        // Render general expenses
+        function renderGeneralExpenses() {
+            if (expenses.length === 0) {
+                generalExpensesContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <p>Nenhuma despesa registrada ainda.</p>
+                    </div>
+                `;
+                generalTotalAmount.textContent = 'R$ 0,00';
+                return;
+            }
+            
+            generalExpensesContainer.innerHTML = '';
+            let total = 0;
+            
+            expenses.slice().reverse().forEach(expense => {
+                total += expense.amount;
+                const expenseElement = document.createElement('div');
+                expenseElement.className = 'expense-item';
+                expenseElement.innerHTML = `
+                    <div class="expense-info">
+                        <div class="expense-category">${categoryNames[expense.category]}</div>
+                        <div class="expense-description">${expense.description}</div>
+                        <small>${formatDate(expense.date)}</small>
+                    </div>
+                    <div class="expense-amount">R$ ${expense.amount.toFixed(2).replace('.', ',')}</div>
+                `;
+                generalExpensesContainer.appendChild(expenseElement);
+            });
+            
+            generalTotalAmount.textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+        }
+        
+        // Generate monthly report text
+        function generateMonthlyReportText() {
+            const selectedMonth = monthSelect.value;
+            let filteredExpenses = expenses;
+            let monthName = 'Todos os Meses';
+            
+            if (selectedMonth) {
+                const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 
+                                   'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+                monthName = monthNames[parseInt(selectedMonth) - 1];
+                filteredExpenses = expenses.filter(expense => {
+                    const expenseMonth = expense.date.split('-')[1];
+                    return expenseMonth === selectedMonth;
+                });
+            }
+            
+            if (filteredExpenses.length === 0) {
+                monthlyReportContent.textContent = 'Nenhuma despesa encontrada para gerar o relatório.';
+                return;
+            }
+            
+            let report = `RELATÓRIO MENSAL DE DESPESAS DA CHÁCARA\n`;
+            report += `Mês: ${monthName}\n`;
+            report += `Data de Geração: ${new Date().toLocaleDateString('pt-BR')}\n`;
+            report += `========================================\n\n`;
+            
+            let total = 0;
+            filteredExpenses.forEach(expense => {
+                total += expense.amount;
+                report += `${formatDate(expense.date)} | ${categoryNames[expense.category]} | ${expense.description} | R$ ${expense.amount.toFixed(2)}\n`;
+            });
+            
+            report += `\n========================================\n`;
+            report += `TOTAL: R$ ${total.toFixed(2)}\n`;
+            
+            monthlyReportContent.textContent = report;
+        }
+        
+        // Generate general report text
+        function generateGeneralReportText() {
+            if (expenses.length === 0) {
+                generalReportContent.textContent = 'Nenhuma despesa registrada para gerar o relatório.';
+                return;
+            }
+            
+            let report = `RELATÓRIO GERAL DE DESPESAS DA CHÁCARA\n`;
+            report += `Data de Geração: ${new Date().toLocaleDateString('pt-BR')}\n`;
+            report += `========================================\n\n`;
+            
+            let total = 0;
+            expenses.forEach(expense => {
+                total += expense.amount;
+                report += `${formatDate(expense.date)} | ${categoryNames[expense.category]} | ${expense.description} | R$ ${expense.amount.toFixed(2)}\n`;
+            });
+            
+            report += `\n========================================\n`;
+            report += `TOTAL GERAL: R$ ${total.toFixed(2)}\n`;
+            
+            generalReportContent.textContent = report;
+        }
+        
+        // Send report via WhatsApp
+        function sendWhatsApp(reportText) {
+            if (!reportText.trim()) {
+                alert('Gere um relatório primeiro!');
+                return;
+            }
+            
+            const message = encodeURIComponent(reportText);
+            const whatsappUrl = `https://wa.me/?text=${message}`;
+            window.open(whatsappUrl, '_blank');
+        }
+        
+        // Format date to DD/MM/YYYY
+        function formatDate(dateString) {
+            const [year, month, day] = dateString.split('-');
+            return `${day}/${month}/${year}`;
+        }
+        
+        // Set today's date as default
+        document.getElementById('date').valueAsDate = new Date();
+        
+        // Initialize the app
+        window.onload = init;
+        
+        // Make functions available globally for inline onclick handlers
+        window.deleteExpense = deleteExpense;
+        window.editExpense = editExpense;
+    </script>
+</body>
+</html>
+
